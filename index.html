@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ระบบติดตามนักเรียนศึกษาต่อ ปีการศึกษา 2568</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&family=Kanit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0f2044;
+    --navy-mid: #1a3560;
+    --blue: #1e5bc6;
+    --blue-light: #3b82f6;
+    --accent: #f59e0b;
+    --accent-light: #fcd34d;
+    --green: #10b981;
+    --red: #ef4444;
+    --purple: #8b5cf6;
+    --teal: #14b8a6;
+    --bg: #f0f4f8;
+    --card: #ffffff;
+    --border: #dde3ec;
+    --text: #1e293b;
+    --text-muted: #64748b;
+    --shadow: 0 2px 12px rgba(15,32,68,0.10);
+    --shadow-lg: 0 8px 32px rgba(15,32,68,0.16);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Sarabun', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  .header {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 60%, var(--blue) 100%);
+    color: white;
+    padding: 32px 24px 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 220px; height: 220px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.05);
+  }
+  .header::after {
+    content: '';
+    position: absolute;
+    bottom: -40px; left: 30%;
+    width: 150px; height: 150px;
+    border-radius: 50%;
+    background: rgba(245,158,11,0.12);
+  }
+  .header-inner { max-width: 1200px; margin: 0 auto; position: relative; z-index: 1; }
+  .school-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 20px;
+    padding: 4px 14px; font-size: 13px; margin-bottom: 12px;
+  }
+  .school-badge span { font-size: 16px; }
+  h1 {
+    font-family: 'Kanit', sans-serif;
+    font-size: clamp(20px, 3vw, 28px);
+    font-weight: 600;
+    line-height: 1.3;
+    margin-bottom: 6px;
+  }
+  .header-sub { font-size: 14px; opacity: 0.75; }
+  .update-badge {
+    display: inline-block; margin-top: 10px;
+    background: var(--accent); color: var(--navy);
+    font-size: 12px; font-weight: 600;
+    padding: 3px 12px; border-radius: 12px;
+  }
+
+  /* STATS BAR */
+  .stats-bar {
+    background: white;
+    border-bottom: 1px solid var(--border);
+    padding: 16px 24px;
+  }
+  .stats-inner {
+    max-width: 1200px; margin: 0 auto;
+    display: flex; gap: 16px; flex-wrap: wrap;
+  }
+  .stat-chip {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--bg);
+    border-radius: 12px;
+    padding: 8px 16px;
+    font-size: 14px;
+  }
+  .stat-chip .icon { font-size: 18px; }
+  .stat-chip strong { font-family: 'Kanit', sans-serif; font-size: 18px; font-weight: 600; }
+  .stat-chip.total strong { color: var(--navy); }
+  .stat-chip.m3 strong { color: var(--blue); }
+  .stat-chip.m6 strong { color: var(--purple); }
+  .stat-chip.going strong { color: var(--green); }
+  .stat-chip.not-going strong { color: var(--red); }
+
+  /* TOOLBAR */
+  .toolbar {
+    background: white;
+    border-bottom: 2px solid var(--border);
+    padding: 14px 24px;
+    position: sticky; top: 0; z-index: 100;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .toolbar-inner {
+    max-width: 1200px; margin: 0 auto;
+    display: flex; gap: 12px; flex-wrap: wrap; align-items: center;
+  }
+  .search-wrap {
+    flex: 1; min-width: 220px;
+    position: relative;
+  }
+  .search-wrap .search-icon {
+    position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+    font-size: 16px; opacity: 0.4;
+  }
+  .search-input {
+    width: 100%; padding: 10px 12px 10px 38px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px; font-family: 'Sarabun', sans-serif;
+    font-size: 15px; color: var(--text);
+    outline: none; transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .search-input:focus {
+    border-color: var(--blue-light);
+    box-shadow: 0 0 0 3px rgba(59,130,246,0.12);
+  }
+  .filter-select {
+    padding: 10px 14px; border: 1.5px solid var(--border);
+    border-radius: 10px; font-family: 'Sarabun', sans-serif;
+    font-size: 14px; color: var(--text);
+    background: white; cursor: pointer; outline: none;
+    transition: border-color 0.2s;
+  }
+  .filter-select:focus { border-color: var(--blue-light); }
+  .result-count {
+    font-size: 13px; color: var(--text-muted);
+    white-space: nowrap;
+    padding: 10px 0;
+  }
+  .clear-btn {
+    padding: 9px 16px; border: none;
+    background: var(--bg); border-radius: 10px;
+    font-family: 'Sarabun', sans-serif; font-size: 14px;
+    color: var(--text-muted); cursor: pointer;
+    transition: background 0.2s;
+    display: none;
+  }
+  .clear-btn:hover { background: var(--border); color: var(--text); }
+  .clear-btn.active { display: block; }
+
+  /* MAIN */
+  .main { max-width: 1200px; margin: 0 auto; padding: 20px 24px 40px; }
+
+  /* LEVEL SECTION */
+  .level-section { margin-bottom: 32px; }
+  .level-header {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 16px;
+  }
+  .level-badge {
+    font-family: 'Kanit', sans-serif;
+    font-size: 15px; font-weight: 600;
+    padding: 5px 18px; border-radius: 20px;
+    color: white;
+  }
+  .level-badge.m3 { background: var(--blue); }
+  .level-badge.m6 { background: var(--purple); }
+  .level-count {
+    font-size: 14px; color: var(--text-muted);
+  }
+
+  /* CARD GRID */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 16px;
+  }
+
+  .student-card {
+    background: var(--card);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+    border: 1.5px solid var(--border);
+    overflow: hidden;
+    transition: transform 0.18s, box-shadow 0.18s;
+    animation: fadeIn 0.3s ease;
+  }
+  .student-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lg);
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .card-top {
+    padding: 16px 18px 14px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: flex-start; gap: 14px;
+  }
+  .avatar {
+    width: 48px; height: 48px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Kanit', sans-serif;
+    font-size: 20px; font-weight: 600;
+    color: white; flex-shrink: 0;
+  }
+  .avatar.m3 { background: linear-gradient(135deg, var(--blue), #60a5fa); }
+  .avatar.m6 { background: linear-gradient(135deg, var(--purple), #a78bfa); }
+
+  .name-block { flex: 1; min-width: 0; }
+  .full-name {
+    font-family: 'Kanit', sans-serif;
+    font-size: 16px; font-weight: 600;
+    color: var(--text);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .nickname {
+    font-size: 13px; color: var(--text-muted); margin-top: 2px;
+  }
+  .nickname em { font-style: normal; }
+
+  .level-tag {
+    font-size: 11px; font-weight: 600;
+    padding: 3px 9px; border-radius: 8px;
+    white-space: nowrap;
+  }
+  .level-tag.m3 { background: #dbeafe; color: #1d4ed8; }
+  .level-tag.m6 { background: #ede9fe; color: #6d28d9; }
+
+  /* STATUS PILL */
+  .status-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12.5px; font-weight: 600;
+    padding: 4px 12px; border-radius: 20px;
+    margin: 14px 18px 0;
+  }
+  .status-pill.m4 { background: #dbeafe; color: #1d4ed8; }
+  .status-pill.pvch { background: #fef3c7; color: #92400e; }
+  .status-pill.pvs { background: #fef9c3; color: #713f12; }
+  .status-pill.uni { background: #d1fae5; color: #065f46; }
+  .status-pill.not { background: #fee2e2; color: #991b1b; }
+  .status-pill::before { content: '●'; font-size: 8px; }
+
+  .card-body { padding: 12px 18px 16px; }
+
+  .info-row {
+    display: flex; gap: 8px; align-items: flex-start;
+    margin-bottom: 7px; font-size: 14px;
+  }
+  .info-label {
+    color: var(--text-muted); font-size: 12px;
+    white-space: nowrap; min-width: 70px; padding-top: 1px;
+  }
+  .info-val { color: var(--text); line-height: 1.5; }
+  .info-val.highlight {
+    font-weight: 600; color: var(--navy);
+  }
+  .info-icon { font-size: 14px; flex-shrink: 0; margin-top: 1px; }
+
+  .contact-row {
+    margin-top: 12px; padding-top: 12px;
+    border-top: 1px dashed var(--border);
+    display: flex; gap: 12px; font-size: 12px; color: var(--text-muted);
+    flex-wrap: wrap;
+  }
+  .contact-item { display: flex; align-items: center; gap: 5px; }
+
+  .reason-box {
+    margin-top: 10px; padding: 9px 12px;
+    background: #fff5f5; border-radius: 8px;
+    border-left: 3px solid var(--red);
+    font-size: 13px; color: #7f1d1d;
+  }
+  .reason-label { font-weight: 600; font-size: 11px; margin-bottom: 3px; color: var(--red); }
+
+  .no-results {
+    text-align: center; padding: 60px 24px;
+    color: var(--text-muted);
+  }
+  .no-results .icon { font-size: 48px; margin-bottom: 12px; }
+  .no-results p { font-size: 16px; }
+
+  .empty-section { display: none; }
+
+  /* DIVIDER */
+  .section-divider {
+    height: 1px; background: var(--border);
+    margin: 8px 0 24px;
+  }
+
+  /* FOOTER */
+  .footer {
+    text-align: center; padding: 20px;
+    font-size: 12px; color: var(--text-muted);
+    border-top: 1px solid var(--border);
+    margin-top: 20px;
+  }
+
+  @media (max-width: 600px) {
+    .header { padding: 20px 16px 18px; }
+    .stats-inner { gap: 10px; }
+    .stat-chip { font-size: 13px; padding: 6px 12px; }
+    .toolbar { padding: 10px 14px; }
+    .main { padding: 16px 14px 32px; }
+    .card-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-inner">
+    <div class="school-badge"><span>🏫</span> โรงเรียนวัดโพธิ์ผักไห่ (เวชพันธุ์อนุสรณ์)</div>
+    <h1>ระบบติดตามนักเรียนศึกษาต่อ<br>ปีการศึกษา 2568</h1>
+    <div class="header-sub">ข้อมูลนักเรียนที่จบการศึกษา ระดับชั้น ม.3 และ ม.6</div>
+    <span class="update-badge" id="lastUpdate">อัปเดต: 1 พ.ค. 2568</span>
+  </div>
+</div>
+
+<div class="stats-bar">
+  <div class="stats-inner" id="statsBar"></div>
+</div>
+
+<div class="toolbar">
+  <div class="toolbar-inner">
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input class="search-input" type="text" id="searchBox"
+        placeholder="ค้นหาชื่อ นามสกุล ชื่อเล่น หรือสถานศึกษา...">
+    </div>
+    <select class="filter-select" id="levelFilter">
+      <option value="">ทุกระดับชั้น</option>
+      <option value="ม.3">ม.3</option>
+      <option value="ม.6">ม.6</option>
+    </select>
+    <select class="filter-select" id="pathFilter">
+      <option value="">ทุกเส้นทาง</option>
+      <option value="ม.4">ต่อ ม.4</option>
+      <option value="ปวช">ปวช.</option>
+      <option value="ปวส">ปวส.</option>
+      <option value="มหาวิทยาลัย">มหาวิทยาลัย</option>
+      <option value="ไม่ได้">ไม่ได้เรียนต่อ</option>
+    </select>
+    <button class="clear-btn" id="clearBtn" onclick="clearFilters()">✕ ล้างตัวกรอง</button>
+    <div class="result-count" id="resultCount"></div>
+  </div>
+</div>
+
+<div class="main">
+  <div id="m3Section" class="level-section">
+    <div class="level-header">
+      <span class="level-badge m3">ม.3</span>
+      <span class="level-count" id="m3Count"></span>
+    </div>
+    <div class="card-grid" id="m3Grid"></div>
+  </div>
+
+  <div class="section-divider"></div>
+
+  <div id="m6Section" class="level-section">
+    <div class="level-header">
+      <span class="level-badge m6">ม.6</span>
+      <span class="level-count" id="m6Count"></span>
+    </div>
+    <div class="card-grid" id="m6Grid"></div>
+  </div>
+
+  <div id="noResults" class="no-results" style="display:none;">
+    <div class="icon">🔎</div>
+    <p>ไม่พบข้อมูลที่ตรงกับการค้นหา</p>
+  </div>
+</div>
+
+<div class="footer">
+  ข้อมูลจากแบบสำรวจออนไลน์ · โรงเรียนวัดโพธิ์ผักไห่ (เวชพันธุ์อนุสรณ์) · ปีการศึกษา 2568
+</div>
+
+<script>
+const students = [
+  {prefix:"นาย",name:"เพชรยุทธ์",surname:"กลีบยี่โถ",nickname:"ภูมิ",level:"ม.3",social:"facebook",phone:"0654933566",
+   path:"ศึกษาต่อระดับมัธยมศึกษาตอนปลาย (ต่อ ม.4)",school:"โรงเรียนวัดโพธิ์ผักไห่ (เวชพันธุ์อนุสรณ์) (โรงเรียนเดิม)",track:"วิทย์ - คณิตฯ",province:"พระนครศรีอยุธยา",faculty:"",branch:"",reason:""},
+  {prefix:"นางสาว",name:"พิชญธิดา",surname:"เชิดแสง",nickname:"โฟกัส",level:"ม.3",social:"Ak Ane",phone:"0985729462",
+   path:"ศึกษาต่อระดับมัธยมศึกษาตอนปลาย (ต่อ ม.4)",school:"โรงเรียนวัดโพธิ์ผักไห่ (เวชพันธุ์อนุสรณ์) (โรงเรียนเดิม)",track:"วิทย์ - คณิตฯ",province:"พระนครศรีอยุธยา",faculty:"",branch:"",reason:""},
+  {prefix:"นาย",name:"พีรพัฒน์",surname:"ศรีสายคำ",nickname:"ตูน",level:"ม.6/2",social:"Facebook",phone:"0632388656",
+   path:"ศึกษาต่อระดับประกาศนียบัตรวิชาชีพชั้นสูง (ปวส.)",school:"วิทยาลัยเทคนิคพระนครศรีอยุธยา",track:"",province:"พระนครศรีอยุธยา",faculty:"วิชาช่างไฟฟ้ากำลัง",branch:"สาขาไฟฟ้า",reason:""},
+  {prefix:"นาย",name:"รัชกฤช",surname:"ทิพวารี",nickname:"ริว",level:"ม.6/2",social:"Rachakrit Tipwaree",phone:"0941729147",
+   path:"ศึกษาต่อระดับประกาศนียบัตรวิชาชีพชั้นสูง (ปวส.)",school:"วิทยาลัยเทคนิคอ่างทอง",track:"",province:"อ่างทอง",faculty:"แผนกไฟฟ้ากำลัง",branch:"แผนกไฟฟ้ากำลัง",reason:""},
+  {prefix:"นางสาว",name:"ภานุมาศ",surname:"กิจสะสม",nickname:"เฟิส",level:"ม.3",social:"FB: Pxnumxt Zx",phone:"0925500470",
+   path:"ศึกษาต่อระดับมัธยมศึกษาตอนปลาย (ต่อ ม.4)",school:"โรงเรียนวัดโพธิ์ผักไห่ (เวชพันธุ์อนุสรณ์) (โรงเรียนเดิม)",track:"วิทย์ - คณิตฯ",province:"พระนครศรีอยุธยา",faculty:"",branch:"",reason:""},
+  {prefix:"นาย",name:"วัชรพงศ์",surname:"เลิศเสถียร",nickname:"เก้า",level:"ม.3",social:"fb วัชรพงศ์",phone:"0931896829",
+   path:"ศึกษาต่อระดับมัธยมศึกษาตอนปลาย (ต่อ ม.4)",school:"โรงเรียนวัดโพธิ์ผักไห่ (เวชพันธุ์อนุสรณ์) (โรงเรียนเดิม)",track:"วิทย์ - คณิตฯ",province:"พระนครศรีอยุธยา",faculty:"",branch:"",reason:""},
+  {prefix:"นางสาว",name:"ณัฐริดา",surname:"แก้วไสว",nickname:"เนส",level:"ม.3",social:"@nuttharida_k",phone:"0952075948",
+   path:"ศึกษาต่อระดับมัธยมศึกษาตอนปลาย (ต่อ ม.4)",school:"โรงเรียนผักไห่สุทธาประมุข",track:"วิทย์ - คณิตฯ",province:"พระนครศรีอยุธยา",faculty:"",branch:"",reason:""},
+  {prefix:"นาย",name:"ธีระพันธ์",surname:"ภู่ระย้า",nickname:"บาส",level:"ม.6/2",social:"ไลน์",phone:"0820834626",
+   path:"ศึกษาต่อระดับอุดมศึกษา ในมหาวิทยาลัย",school:"มหาวิทยาลัยพาณิชย์นอก",track:"",province:"พระนครศรีอยุธยา",faculty:"ภาควิชาเทคโนโลยี",branch:"สาขาวิชาเทคโนโลยี",reason:""},
+  {prefix:"นางสาว",name:"วันวิสา",surname:"อ่อนดี",nickname:"ใบบัว",level:"ม.6/2",social:"Fb: Myosotis BN",phone:"-",
+   path:"ไม่ได้ศึกษาต่อ",school:"",track:"",province:"",faculty:"",branch:"",reason:"ทำงานเก็บเงินก่อน แล้วจะกลับมาเรียนต่อ"},
+  {prefix:"นางสาว",name:"ณัฐวดี",surname:"เกตุโกมล",nickname:"อิง",level:"ม.3",social:"Facebook",phone:"0947321677",
+   path:"ศึกษาต่อระดับประกาศนียบัตรวิชาชีพ (ปวช.)",school:"วิทยาลัยเทคโนโลยีผดุงเสนาบริหารธุรกิจ",track:"บัญชี",province:"พระนครศรีอยุธยา",faculty:"",branch:"",reason:""},
+  {prefix:"นางสาว",name:"พิมพ์วิภา",surname:"ขันยา",nickname:"พิมพ์",level:"ม.6/2",social:"FB: Phimwipha khanya",phone:"0931157112",
+   path:"ไม่ได้ศึกษาต่อ",school:"",track:"",province:"",faculty:"",branch:"",reason:"ทำงานเก็บเงินก่อน แล้วจะกลับมาเรียนต่อ"},
+  {prefix:"นาย",name:"วศิน",surname:"วิเศษสุวรรณ์",nickname:"บี",level:"ม.3",social:"fb: Bee Bee",phone:"0638642131",
+   path:"ศึกษาต่อระดับมัธยมศึกษาตอนปลาย (ต่อ ม.4)",school:"โรงเรียนวัดโพธิ์ผักไห่ (เวชพันธุ์อนุสรณ์) (โรงเรียนเดิม)",track:"วิทย์ - คณิตฯ",province:"พระนครศรีอยุธยา",faculty:"",branch:"",reason:""},
+  {prefix:"นาย",name:"ธรรมนาถ",surname:"พูลสอน",nickname:"กาฟิว",level:"ม.3",social:"ฟิว พูลสอน",phone:"0937504962",
+   path:"ศึกษาต่อระดับมัธยมศึกษาตอนปลาย (ต่อ ม.4)",school:"โรงเรียนวัดโพธิ์ผักไห่ (เวชพันธุ์อนุสรณ์) (โรงเรียนเดิม)",track:"วิทย์ - คณิตฯ",province:"พระนครศรีอยุธยา",faculty:"",branch:"",reason:""},
+  {prefix:"นาย",name:"คาวี",surname:"คงสินชัย",nickname:"เคน",level:"ม.6/2",social:"Fb: Ken Sinchai",phone:"0931064183",
+   path:"ศึกษาต่อระดับประกาศนียบัตรวิชาชีพชั้นสูง (ปวส.)",school:"วิทยาลัยเทคโนโลยีไทย-ไต้หวัน (BDI)",track:"",province:"สมุทรปราการ",faculty:"",branch:"สาขาวิชาเทคโนโลยีธุรกิจดิจิทัล",reason:""},
+  {prefix:"นางสาว",name:"นฤกานต์",surname:"ศิลปะ",nickname:"รุ้ง",level:"ม.3",social:"นฤกานต์",phone:"0642750427",
+   path:"ศึกษาต่อระดับมัธยมศึกษาตอนปลาย (ต่อ ม.4)",school:"โรงเรียนโยธินบูรณะ",track:"วิทย์ - คณิตฯ",province:"กรุงเทพมหานคร",faculty:"",branch:"",reason:""},
+  {prefix:"นางสาว",name:"ฐิติมา",surname:"กระจกเหลี่ยม",nickname:"พลอย",level:"ม.3",social:"Thitima Ploy",phone:"0909704293",
+   path:"ศึกษาต่อระดับมัธยมศึกษาตอนปลาย (ต่อ ม.4)",school:"โรงเรียนวัดโพธิ์ผักไห่ (เวชพันธุ์อนุสรณ์) (โรงเรียนเดิม)",track:"วิทย์ - คณิตฯ",province:"พระนครศรีอยุธยา",faculty:"",branch:"",reason:""},
+  {prefix:"นางสาว",name:"รุ่งจิรา",surname:"ทองเดชะ",nickname:"มิ้น",level:"ม.3",social:"Rungjira Thongdca",phone:"0813292027",
+   path:"ศึกษาต่อระดับมัธยมศึกษาตอนปลาย (ต่อ ม.4)",school:"โรงเรียนวัดโพธิ์ผักไห่ (เวชพันธุ์อนุสรณ์) (โรงเรียนเดิม)",track:"วิทย์ - คณิตฯ",province:"พระนครศรีอยุธยา",faculty:"",branch:"",reason:""},
+  {prefix:"นาย",name:"แอนดริว",surname:"เวเบอร์",nickname:"แอน",level:"ม.6/2",social:"FB: Andrew Weber",phone:"0622196408",
+   path:"ไม่ได้ศึกษาต่อ",school:"",track:"",province:"",faculty:"",branch:"",reason:"ปัจจัยภายในครอบครัว, ทำงานเก็บเงินก่อน แล้วจะกลับมาเรียนต่อ"},
+  {prefix:"นาย",name:"พงศธร",surname:"เกิดวาจา",nickname:"บูม",level:"ม.6/2",social:"Pongsathorn Kerdwaja",phone:"0623786822",
+   path:"ศึกษาต่อระดับอุดมศึกษา ในมหาวิทยาลัย",school:"มหาวิทยาลัยราชภัฏพระนครศรีอยุธยา",track:"",province:"พระนครศรีอยุธยา",faculty:"มนุษย์ศาสตร์และสังคมศาสตร์",branch:"ศิลปะศึกษา 4 ปี",reason:""},
+  {prefix:"นางสาว",name:"ณัฐธิดา",surname:"ทรงกิจ",nickname:"แสตมป์",level:"ม.6/2",social:"FB: Natthida Songkit",phone:"0660126616",
+   path:"ศึกษาต่อระดับอุดมศึกษา ในมหาวิทยาลัย",school:"มหาวิทยาลัยราชภัฏวไลยอลงกรณ์ ในพระบรมราชูปถัมภ์",track:"",province:"ปทุมธานี",faculty:"คณะวิทยาศาสตร์และเทคโนโลยี",branch:"สาขาอาหารและเครื่องดื่มเพื่อสุขภาพเชิงธุรกิจ",reason:""},
+  {prefix:"นางสาว",name:"สุธาสินี",surname:"แซ่เบ้",nickname:"เตย",level:"ม.6/2",social:"ID: suthaeini",phone:"0644128831",
+   path:"ศึกษาต่อระดับอุดมศึกษา ในมหาวิทยาลัย",school:"มหาวิทยาลัยราชภัฏวไลยอลงกรณ์",track:"",province:"ปทุมธานี",faculty:"คณะวิทยาศาสตร์และเทคโนโลยี",branch:"สาขาอาหารและเครื่องดื่มเชิงธุรกิจ",reason:""},
+  {prefix:"นางสาว",name:"นพรัตน์",surname:"พัฒนโชคไพศาล",nickname:"มิ้น",level:"ม.6/2",social:"-",phone:"-",
+   path:"ไม่ได้ศึกษาต่อ",school:"",track:"",province:"",faculty:"",branch:"",reason:"มีปัญหาทางเศรษฐกิจการเงิน, ทำงานเก็บเงินก่อน แล้วจะกลับมาเรียนต่อ"},
+  {prefix:"นางสาว",name:"มนัสยา",surname:"คำธารา",nickname:"ปิ่น",level:"ม.6/1",social:"@moopin2",phone:"0631427632",
+   path:"ศึกษาต่อระดับอุดมศึกษา ในมหาวิทยาลัย",school:"(อยู่ระหว่างรอผล)",track:"",province:"-",faculty:"-",branch:"-",reason:""},
+  {prefix:"นางสาว",name:"ชนารัตน์",surname:"คุ้มภักดี",nickname:"ไอซ์",level:"ม.6/1",social:"fb: chanarat Phumphakaa",phone:"0800832010",
+   path:"ศึกษาต่อระดับอุดมศึกษา ในมหาวิทยาลัย",school:"มหาวิทยาลัยราชภัฏพระนคร",track:"",province:"กรุงเทพ",faculty:"การจัดการโลจิสติก",branch:"โลจิสติก",reason:""},
+  {prefix:"นาย",name:"ดลณภพ",surname:"กุณฑลรัตน์",nickname:"มิก",level:"ม.6/1",social:"-",phone:"0876087573",
+   path:"ศึกษาต่อระดับอุดมศึกษา ในมหาวิทยาลัย",school:"มหาวิทยาลัยราชมงคลสุวรรณภูมิ",track:"",province:"พระนครศรีอยุธยา",faculty:"วิศวกรรมศาสตร์และสถาปัตยกรรมศาสตร์",branch:"วิศวกรรมเครื่องกล",reason:""},
+  {prefix:"นางสาว",name:"ศิริยากรณ์",surname:"ฉิวเฉื่อย",nickname:"ตอง",level:"ม.6/2",social:"Siriyakron Chiochueal",phone:"098-023-2145",
+   path:"ศึกษาต่อระดับอุดมศึกษา ในมหาวิทยาลัย",school:"มหาวิทยาลัยเทคนิคพระนครศรีอยุธยา",track:"",province:"พระนครศรีอยุธยา",faculty:"-",branch:"ไฟฟ้ากำลัง",reason:""},
+  {prefix:"นาย",name:"สาทิส",surname:"ทับยาณี",nickname:"ดิว",level:"ม.6/2",social:"Fb: Satid Tubyane",phone:"0637899736",
+   path:"ศึกษาต่อระดับอุดมศึกษา ในมหาวิทยาลัย",school:"วิทยาลัยเทคโนโลยีไทย-ไต้หวัน",track:"",province:"สมุทรปราการ",faculty:"เทคโนโลยีธุรกิจดิจิตอล",branch:"-",reason:""},
+  {prefix:"นางสาว",name:"ศศิวิมล",surname:"รอดภัย",nickname:"แตงโม",level:"ม.6/2",social:"Sasiwimon Rodpai",phone:"0822641080",
+   path:"ศึกษาต่อระดับอุดมศึกษา ในมหาวิทยาลัย",school:"มหาวิทยาลัยราชภัฏพระนครศรีอยุธยา",track:"",province:"พระนครศรีอยุธยา",faculty:"คณะมนุษย์ศาสตร์และสังคมศาสตร์",branch:"รัฐประศาสนศาสตร์",reason:""},
+  {prefix:"นางสาว",name:"ณัฐธิชา มิเชล",surname:"ทองพระจันทร์",nickname:"มิเชล",level:"ม.6/1",social:"fb: Natthicha M.",phone:"0964060592",
+   path:"ศึกษาต่อระดับอุดมศึกษา ในมหาวิทยาลัย",school:"มหาวิทยาลัยพะเยา",track:"",province:"พะเยา",faculty:"คณะเกษตรศาสตร์และทรัพยากรธรรมชาติ",branch:"สาขาวิทยาศาสตร์และเทคโนโลยีการอาหาร",reason:""},
+  {prefix:"นางสาว",name:"สิริรัตน์",surname:"ม่วงวิเศษ",nickname:"ชมพู่",level:"ม.6/2",social:"Sirirat Muangwiset",phone:"0841067847",
+   path:"ศึกษาต่อระดับอุดมศึกษา ในมหาวิทยาลัย",school:"มหาวิทยาลัยราชภัฏวไลยอลงกรณ์ ในพระบรมราชูปถัมภ์",track:"",province:"ปทุมธานี",faculty:"คณะมนุษย์ศาสตร์และสังคมศาสตร์",branch:"สาขานิติศาสตร์",reason:""},
+  {prefix:"นางสาว",name:"วนิดา",surname:"ประมวลสุข",nickname:"มีน",level:"ม.6/1",social:"Fb: Wanida Pramualsuk",phone:"0612124846",
+   path:"ศึกษาต่อระดับประกาศนียบัตรวิชาชีพชั้นสูง (ปวส.)",school:"วิทยาลัยเทคโนโลยีพณิชยการอยุธยา",track:"",province:"พระนครศรีอยุธยา",faculty:"-",branch:"บัญชี",reason:""},
+  {prefix:"นางสาว",name:"วรรณษา",surname:"สุขกล้า",nickname:"ปู",level:"ม.6/1",social:"pu_wannasa",phone:"0829168067",
+   path:"ศึกษาต่อระดับประกาศนียบัตรวิชาชีพชั้นสูง (ปวส.)",school:"วิทยาลัยเทคโนโลยีพณิชยการอยุธยา",track:"",province:"พระนครศรีอยุธยา",faculty:"บริหารธุรกิจ",branch:"วิชาการบัญชี",reason:""},
+  {prefix:"นาย",name:"ภูริ",surname:"กลิ่นขจร",nickname:"คริสโตเฟอร์",level:"ม.6/2",social:"Phuri Klinkhachon",phone:"0970284014",
+   path:"ศึกษาต่อระดับประกาศนียบัตรวิชาชีพชั้นสูง (ปวส.)",school:"วิทยาลัยเทคนิคพระนครศรีอยุธยา",track:"",province:"พระนครศรีอยุธยา",faculty:"",branch:"เมคคาทรอนิคส์",reason:""},
+  {prefix:"เด็กชาย",name:"ชัยวัฒน์",surname:"เลี้ยงสุขสันต์",nickname:"ลิ้ง",level:"ม.3",social:"-",phone:"-",
+   path:"ศึกษาต่อระดับมัธยมศึกษาตอนปลาย (ต่อ ม.4)",school:"โรงเรียนวัดโพธิ์ผักไห่ (เวชพันธุ์อนุสรณ์) (โรงเรียนเดิม)",track:"วิทย์ - คณิตฯ",province:"พระนครศรีอยุธยา",faculty:"",branch:"",reason:""},
+  {prefix:"เด็กชาย",name:"ณัฐพล",surname:"จีนไทย",nickname:"ฉลาม",level:"ม.3",social:"-",phone:"-",
+   path:"ศึกษาต่อระดับมัธยมศึกษาตอนปลาย (ต่อ ม.4)",school:"โรงเรียนวัดโพธิ์ผักไห่ (เวชพันธุ์อนุสรณ์) (โรงเรียนเดิม)",track:"วิทย์ - คณิตฯ",province:"พระนครศรีอยุธยา",faculty:"",branch:"",reason:""},
+  {prefix:"เด็กชาย",name:"ภัทรกร",surname:"มีอนันต์",nickname:"ปังคุง",level:"ม.3",social:"-",phone:"-",
+   path:"ศึกษาต่อระดับมัธยมศึกษาตอนปลาย (ต่อ ม.4)",school:"โรงเรียนวัดโพธิ์ผักไห่ (เวชพันธุ์อนุสรณ์) (โรงเรียนเดิม)",track:"วิทย์ - คณิตฯ",province:"พระนครศรีอยุธยา",faculty:"",branch:"",reason:""},
+  {prefix:"เด็กหญิง",name:"นันทภัทร",surname:"สิงห์เดช",nickname:"ปิ่น",level:"ม.3",social:"-",phone:"-",
+   path:"ศึกษาต่อระดับมัธยมศึกษาตอนปลาย (ต่อ ม.4)",school:"โรงเรียนวัดโพธิ์ผักไห่ (เวชพันธุ์อนุสรณ์) (โรงเรียนเดิม)",track:"วิทย์ - คณิตฯ",province:"พระนครศรีอยุธยา",faculty:"",branch:"",reason:""},
+  {prefix:"เด็กหญิง",name:"ผ่องนภา",surname:"สมาคม",nickname:"-",level:"ม.3",social:"-",phone:"-",
+   path:"ศึกษาต่อระดับมัธยมศึกษาตอนปลาย (ต่อ ม.4)",school:"โรงเรียนวัดโพธิ์ผักไห่ (เวชพันธุ์อนุสรณ์) (โรงเรียนเดิม)",track:"วิทย์ - คณิตฯ",province:"พระนครศรีอยุธยา",faculty:"",branch:"",reason:""},
+  {prefix:"เด็กหญิง",name:"พรชนก",surname:"เพ็งเคลือบ",nickname:"หนิง",level:"ม.3",social:"-",phone:"-",
+   path:"ศึกษาต่อระดับประกาศนียบัตรวิชาชีพ (ปวช.)",school:"(รอข้อมูลสถานศึกษา)",track:"",province:"พระนครศรีอยุธยา",faculty:"",branch:"(รอข้อมูล)",reason:""},
+  {prefix:"เด็กหญิง",name:"รัตน์ติกา",surname:"อาศัย",nickname:"-",level:"ม.3",social:"(รอข้อมูล)",phone:"(รอข้อมูล)",
+   path:"ศึกษาต่อระดับมัธยมศึกษาตอนปลาย (ต่อ ม.4)",school:"โรงเรียนวัดโพธิ์ผักไห่ (เวชพันธุ์อนุสรณ์) (โรงเรียนเดิม)",track:"วิทย์ - คณิตฯ",province:"พระนครศรีอยุธยา",faculty:"",branch:"",reason:""}
+];
+
+function getPathType(path) {
+  if (path.includes('ม.4')) return 'm4';
+  if (path.includes('ปวช')) return 'pvch';
+  if (path.includes('ปวส')) return 'pvs';
+  if (path.includes('มหาวิทยาลัย') || path.includes('อุดมศึกษา')) return 'uni';
+  if (path.includes('ไม่ได้')) return 'not';
+  return 'other';
+}
+
+function getPathLabel(path) {
+  if (path.includes('ม.4')) return '📚 ต่อ ม.4';
+  if (path.includes('ปวช')) return '🔧 ปวช.';
+  if (path.includes('ปวส')) return '⚙️ ปวส.';
+  if (path.includes('มหาวิทยาลัย') || path.includes('อุดมศึกษา')) return '🎓 มหาวิทยาลัย';
+  if (path.includes('ไม่ได้')) return '⏸ ไม่ได้เรียนต่อ';
+  return path;
+}
+
+function getLevelClass(level) {
+  return level.startsWith('ม.3') ? 'm3' : 'm6';
+}
+
+function getLevelShort(level) {
+  return level.startsWith('ม.3') ? 'ม.3' : 'ม.6';
+}
+
+function getInitial(name) {
+  return name.trim().charAt(0);
+}
+
+function buildCard(s) {
+  const lvl = getLevelClass(s.level);
+  const pathType = getPathType(s.path);
+  const hasSchool = s.school && s.school !== '-' && s.school !== '';
+  const hasProvince = s.province && s.province !== '-' && s.province !== '';
+  const hasFaculty = s.faculty && s.faculty !== '-' && s.faculty !== '';
+  const hasBranch = s.branch && s.branch !== '-' && s.branch !== '';
+  const hasTrack = s.track && s.track !== '-' && s.track !== '';
+
+  let detailsHtml = '';
+  if (hasSchool) {
+    detailsHtml += `<div class="info-row">
+      <span class="info-icon">🏛️</span>
+      <div><span class="info-label">สถานศึกษา</span><br><span class="info-val highlight">${s.school}</span></div>
+    </div>`;
+  }
+  if (hasProvince) {
+    detailsHtml += `<div class="info-row">
+      <span class="info-icon">📍</span>
+      <div><span class="info-label">จังหวัด</span><br><span class="info-val">${s.province}</span></div>
+    </div>`;
+  }
+  if (hasTrack) {
+    detailsHtml += `<div class="info-row">
+      <span class="info-icon">📋</span>
+      <div><span class="info-label">สายการเรียน</span><br><span class="info-val">${s.track}</span></div>
+    </div>`;
+  }
+  if (hasFaculty) {
+    detailsHtml += `<div class="info-row">
+      <span class="info-icon">🏫</span>
+      <div><span class="info-label">คณะ/สาขา</span><br><span class="info-val">${s.faculty}${hasBranch ? ' · ' + s.branch : ''}</span></div>
+    </div>`;
+  } else if (hasBranch) {
+    detailsHtml += `<div class="info-row">
+      <span class="info-icon">🏫</span>
+      <div><span class="info-label">สาขา</span><br><span class="info-val">${s.branch}</span></div>
+    </div>`;
+  }
+
+  const reasonHtml = s.reason ? `<div class="reason-box"><div class="reason-label">เหตุผลที่ไม่เรียนต่อ</div>${s.reason}</div>` : '';
+
+  const hasContact = (s.phone && s.phone !== '-') || (s.social && s.social !== '-');
+  const contactHtml = hasContact ? `<div class="contact-row">
+    ${s.phone && s.phone !== '-' ? `<span class="contact-item">📞 ${s.phone}</span>` : ''}
+    ${s.social && s.social !== '-' ? `<span class="contact-item">💬 ${s.social}</span>` : ''}
+  </div>` : '';
+
+  return `<div class="student-card" data-level="${getLevelShort(s.level)}" data-path="${pathType}" 
+    data-search="${(s.prefix+s.name+s.surname+s.nickname+s.school+s.faculty+s.branch+s.province).toLowerCase()}">
+    <div class="card-top">
+      <div class="avatar ${lvl}">${getInitial(s.name)}</div>
+      <div class="name-block">
+        <div class="full-name">${s.prefix}${s.name} ${s.surname}</div>
+        <div class="nickname">ชื่อเล่น: <em>${s.nickname}</em></div>
+      </div>
+      <span class="level-tag ${lvl}">${s.level}</span>
+    </div>
+    <span class="status-pill ${pathType}">${getPathLabel(s.path)}</span>
+    <div class="card-body">
+      ${detailsHtml}
+      ${reasonHtml}
+      ${contactHtml}
+    </div>
+  </div>`;
+}
+
+function renderStats(data) {
+  const total = data.length;
+  const m3 = data.filter(s => s.level.startsWith('ม.3')).length;
+  const m6 = data.filter(s => !s.level.startsWith('ม.3')).length;
+  const going = data.filter(s => !s.path.includes('ไม่ได้')).length;
+  const notGoing = data.filter(s => s.path.includes('ไม่ได้')).length;
+  document.getElementById('statsBar').innerHTML = `
+    <div class="stat-chip total"><span class="icon">👥</span><strong>${total}</strong><span>คนทั้งหมด</span></div>
+    <div class="stat-chip m3"><span class="icon">📘</span><strong>${m3}</strong><span>ม.3</span></div>
+    <div class="stat-chip m6"><span class="icon">📗</span><strong>${m6}</strong><span>ม.6</span></div>
+    <div class="stat-chip going"><span class="icon">✅</span><strong>${going}</strong><span>เรียนต่อ</span></div>
+    <div class="stat-chip not-going"><span class="icon">⏸</span><strong>${notGoing}</strong><span>ไม่ได้เรียนต่อ</span></div>
+  `;
+}
+
+function sortStudents(arr) {
+  const order = {m4:0, uni:1, pvs:2, pvch:3, not:4};
+  return [...arr].sort((a, b) => {
+    const oa = order[getPathType(a.path)] ?? 5;
+    const ob = order[getPathType(b.path)] ?? 5;
+    if (oa !== ob) return oa - ob;
+    return (a.surname || '').localeCompare(b.surname || '', 'th');
+  });
+}
+
+function filterAndRender() {
+  const search = document.getElementById('searchBox').value.toLowerCase().trim();
+  const levelF = document.getElementById('levelFilter').value;
+  const pathF = document.getElementById('pathFilter').value;
+
+  const filtered = students.filter(s => {
+    const lvlShort = getLevelShort(s.level);
+    const matchLevel = !levelF || lvlShort === levelF;
+    const matchPath = !pathF || getPathType(s.path).includes(pathF) ||
+      (pathF === 'ม.4' && getPathType(s.path) === 'm4') ||
+      (pathF === 'ปวช' && getPathType(s.path) === 'pvch') ||
+      (pathF === 'ปวส' && getPathType(s.path) === 'pvs') ||
+      (pathF === 'มหาวิทยาลัย' && getPathType(s.path) === 'uni') ||
+      (pathF === 'ไม่ได้' && getPathType(s.path) === 'not');
+    const matchSearch = !search || 
+      (s.prefix+s.name+s.surname+s.nickname+s.school+s.faculty+s.branch+s.province+s.track).toLowerCase().includes(search);
+    return matchLevel && matchPath && matchSearch;
+  });
+
+  const m3 = sortStudents(filtered.filter(s => s.level.startsWith('ม.3')));
+  const m6 = sortStudents(filtered.filter(s => !s.level.startsWith('ม.3')));
+
+  document.getElementById('m3Grid').innerHTML = m3.map(buildCard).join('') || '<div style="padding:20px;color:#64748b;">ไม่พบข้อมูล</div>';
+  document.getElementById('m6Grid').innerHTML = m6.map(buildCard).join('') || '<div style="padding:20px;color:#64748b;">ไม่พบข้อมูล</div>';
+  document.getElementById('m3Count').textContent = `พบ ${m3.length} คน`;
+  document.getElementById('m6Count').textContent = `พบ ${m6.length} คน`;
+
+  document.getElementById('m3Section').style.display = (levelF === 'ม.6') ? 'none' : 'block';
+  document.getElementById('m6Section').style.display = (levelF === 'ม.3') ? 'none' : 'block';
+
+  const total = filtered.length;
+  document.getElementById('resultCount').textContent = total < students.length ? `แสดง ${total} จาก ${students.length} คน` : `ทั้งหมด ${students.length} คน`;
+  document.getElementById('noResults').style.display = total === 0 ? 'block' : 'none';
+
+  const hasFilter = search || levelF || pathF;
+  document.getElementById('clearBtn').classList.toggle('active', !!hasFilter);
+  renderStats(filtered);
+}
+
+function clearFilters() {
+  document.getElementById('searchBox').value = '';
+  document.getElementById('levelFilter').value = '';
+  document.getElementById('pathFilter').value = '';
+  filterAndRender();
+}
+
+document.getElementById('searchBox').addEventListener('input', filterAndRender);
+document.getElementById('levelFilter').addEventListener('change', filterAndRender);
+document.getElementById('pathFilter').addEventListener('change', filterAndRender);
+
+filterAndRender();
+</script>
+</body>
+</html>
